@@ -1,4 +1,4 @@
-# ShapeSync — Face Shape Hairstyle Advisor
+# HairStyleAI — Face Shape Hairstyle Advisor
 ## Setup in 4 Steps
 
 ### 1. Project structure must be exactly this:
