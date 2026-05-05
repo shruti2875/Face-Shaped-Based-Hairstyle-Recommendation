@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HairMatch AI — Personalised Hairstyle Advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════
+   VARIABLES & RESET
+═══════════════════════════════ */
+:root {
+  --bg:         #08080b;
+  --surface:    #101014;
+  --surface2:   #17171d;
+  --border:     rgba(255,255,255,0.06);
+  --border2:    rgba(255,255,255,0.10);
+  --gold:       #d4a853;
+  --gold2:      #f0cc80;
+  --gold-dim:   rgba(212,168,83,0.12);
+  --gold-glow:  rgba(212,168,83,0.20);
+  --blue:       #6fb3d2;
+  --purple:     #9b85c4;
+  --text:       #ede9e1;
+  --muted:      #6b6b80;
+  --dim:        #3a3a48;
+  --success:    #6bc47a;
+  --ease: cubic-bezier(0.4,0,0.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ═══════════════════════════════
+   BACKGROUND ORBS
+═══════════════════════════════ */
+.bg-orb{position:fixed;pointer-events:none;border-radius:50%;filter:blur(120px);z-index:0;}
+.bg-orb-1{width:600px;height:600px;top:-200px;left:-200px;background:rgba(212,168,83,0.04);}
+.bg-orb-2{width:500px;height:500px;bottom:-100px;right:-100px;background:rgba(111,179,210,0.03);}
+.bg-orb-3{width:400px;height:400px;top:40%;left:50%;transform:translate(-50%,-50%);background:rgba(155,133,196,0.025);}
+
+/* ═══════════════════════════════
+   NAVBAR
+═══════════════════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:68px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;
+  background:rgba(8,8,11,0.85);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+}
+.nav-brand{display:flex;align-items:center;gap:12px;text-decoration:none;}
+.nav-logo{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;
+  box-shadow:0 0 20px var(--gold-glow);
+}
+.nav-wordmark{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:600;letter-spacing:0.3px;color:var(--text);
+}
+.nav-wordmark span{color:var(--gold);}
+.nav-right{display:flex;align-items:center;gap:12px;}
+.nav-pill{
+  font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--muted);padding:5px 13px;
+  border:1px solid var(--border2);border-radius:20px;
+}
+.nav-cta{
+  font-family:'Outfit',sans-serif;
+  font-size:13px;font-weight:600;
+  padding:9px 22px;
+  background:var(--gold);color:#08080b;
+  border:none;border-radius:9px;cursor:pointer;
+  transition:all 0.25s var(--ease);
+}
+.nav-cta:hover{background:var(--gold2);transform:translateY(-1px);box-shadow:0 4px 20px var(--gold-glow);}
+
+/* ═══════════════════════════════
+   HERO
+═══════════════════════════════ */
+.hero{
+  position:relative;z-index:1;
+  padding:140px 40px 72px;
+  text-align:center;
+  max-width:800px;margin:0 auto;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--gold-dim);border:1px solid rgba(212,168,83,0.25);
+  border-radius:20px;padding:6px 16px;
+  font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:32px;
+}
+.hero-badge .dot{
+  width:7px;height:7px;background:var(--gold);border-radius:50%;
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.7)}}
+.hero h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(42px,7vw,82px);
+  font-weight:700;line-height:1.0;
+  letter-spacing:-1.5px;margin-bottom:22px;
+}
+.hero h1 em{
+  font-style:italic;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{
+  font-size:17px;font-weight:300;color:var(--muted);
+  line-height:1.75;max-width:480px;margin:0 auto 48px;
+}
+.hero-scroll-cta{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--gold);color:#08080b;
+  font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;
+  padding:14px 32px;border-radius:12px;
+  border:none;cursor:pointer;
+  transition:all 0.25s var(--ease);
+  box-shadow:0 0 30px rgba(212,168,83,0.25);
+}
+.hero-scroll-cta:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 6px 32px rgba(212,168,83,0.35);}
+.stats-strip{
+  display:flex;justify-content:center;gap:0;
+  max-width:600px;margin:56px auto 0;
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;
+}
+.stat{flex:1;padding:20px 24px;text-align:center;border-right:1px solid var(--border);}
+.stat:last-child{border-right:none;}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--gold);display:block;}
+.stat-label{font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+
+/* ═══════════════════════════════
+   MAIN APP SECTION
+═══════════════════════════════ */
+.app-section{
+  position:relative;z-index:1;
+  max-width:1120px;margin:0 auto;
+  padding:0 32px 80px;
+}
+.section-header{text-align:center;margin-bottom:40px;}
+.section-header h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:38px;font-weight:600;margin-bottom:10px;
+}
+.section-header p{font-size:15px;color:var(--muted);}
+.app-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:780px){.app-grid{grid-template-columns:1fr}}
+
+/* ═══════════════════════════════
+   CARD
+═══════════════════════════════ */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:28px;
+  position:relative;overflow:hidden;
+}
+.card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(212,168,83,0.3),transparent);
+}
+.card-head{display:flex;align-items:center;gap:12px;margin-bottom:24px;}
+.card-icon-wrap{
+  width:38px;height:38px;background:var(--gold-dim);
+  border:1px solid rgba(212,168,83,0.2);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;}
+
+/* ═══════════════════════════════
+   GENDER TOGGLE
+═══════════════════════════════ */
+.gender-row{display:flex;gap:8px;margin-bottom:20px;}
+.gender-btn{
+  flex:1;padding:11px 16px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:11px;color:var(--muted);
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;
+  cursor:pointer;transition:all 0.2s var(--ease);
+}
+.gender-btn:hover{border-color:rgba(212,168,83,0.4);color:var(--text);}
+.gender-btn.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);}
+
+/* ═══════════════════════════════
+   INPUT MODE TABS (Upload / Camera)
+═══════════════════════════════ */
+.input-tabs{
+  display:flex;gap:0;margin-bottom:16px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;padding:4px;
+}
+.input-tab{
+  flex:1;padding:9px 16px;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  background:transparent;border:none;border-radius:9px;
+  color:var(--muted);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;transition:all 0.2s var(--ease);
+}
+.input-tab:hover{color:var(--text);}
+.input-tab.active{background:var(--surface);color:var(--gold);box-shadow:0 2px 8px rgba(0,0,0,0.3);}
+.tab-icon{font-size:15px;}
+
+/* ═══════════════════════════════
+   UPLOAD ZONE
+═══════════════════════════════ */
+.upload-zone{
+  border:2px dashed var(--dim);border-radius:14px;padding:32px 20px;
+  text-align:center;cursor:pointer;
+  transition:all 0.25s var(--ease);
+  position:relative;background:var(--surface2);
+}
+.upload-zone input[type=file]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;
+}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--gold);background:var(--gold-dim);}
+.upload-zone.drag-over{transform:scale(1.01);}
+.upload-emoji{font-size:34px;display:block;margin-bottom:10px;}
+.upload-zone p{font-size:13px;color:var(--muted);line-height:1.6;}
+.upload-zone strong{color:var(--text);}
+
+/* ═══════════════════════════════
+   CAMERA PANEL  ← NEW
+═══════════════════════════════ */
+.camera-panel{display:none;flex-direction:column;gap:12px;}
+.camera-panel.show{display:flex;}
+
+.camera-viewport{
+  position:relative;border-radius:14px;overflow:hidden;
+  background:#000;border:1px solid var(--border2);
+  aspect-ratio:4/3;
+}
+#cameraVideo{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transform:scaleX(-1); /* mirror */
+}
+.camera-guide{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  pointer-events:none;
+}
+.camera-guide-oval{
+  width:48%;height:72%;
+  border:2px dashed rgba(212,168,83,0.5);
+  border-radius:50%;
+}
+.camera-status{
+  position:absolute;bottom:12px;left:0;right:0;
+  text-align:center;
+  font-size:12px;color:rgba(212,168,83,0.8);
+  letter-spacing:0.5px;
+}
+.camera-no-permission{
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;padding:32px 20px;text-align:center;
+  border:2px dashed var(--dim);border-radius:14px;background:var(--surface2);
+}
+.camera-no-permission.show{display:flex;}
+.cam-err-emoji{font-size:32px;}
+.cam-err-text{font-size:13px;color:var(--muted);max-width:220px;line-height:1.5;}
+
+.camera-btn-row{display:flex;gap:8px;}
+.cam-btn{
+  flex:1;padding:11px 16px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  border:none;border-radius:11px;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;
+  transition:all 0.2s var(--ease);
+}
+.cam-capture{background:var(--gold);color:#08080b;}
+.cam-capture:hover{background:var(--gold2);transform:translateY(-1px);}
+.cam-capture:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.cam-retake{background:var(--surface2);border:1px solid var(--border2);color:var(--muted);}
+.cam-retake:hover{border-color:var(--border2);color:var(--text);}
+
+/* Captured preview inside camera panel */
+#capturedWrap{display:none;position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border2);}
+#capturedWrap.show{display:block;}
+#capturedImg{width:100%;display:block;border-radius:14px;}
+
+/* ═══════════════════════════════
+   IMAGE PREVIEW (upload)
+═══════════════════════════════ */
+.preview-box{
+  display:none;position:relative;border-radius:14px;overflow:hidden;
+  border:1px solid var(--border2);
+}
+.preview-box.show{display:block;}
+.preview-box img{width:100%;height:220px;object-fit:cover;display:block;}
+.preview-clear{
+  position:absolute;top:10px;right:10px;
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(8,8,11,0.75);border:1px solid var(--border2);
+  color:var(--text);font-size:18px;line-height:1;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.preview-clear:hover{background:#c0392b;}
+
+/* ═══════════════════════════════
+   ANALYZE BUTTON
+═══════════════════════════════ */
+.analyze-btn{
+  width:100%;margin-top:16px;
+  padding:14px 24px;
+  background:var(--gold);color:#08080b;
+  border:none;border-radius:12px;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;
+  letter-spacing:0.3px;
+  transition:all 0.25s var(--ease);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 0 24px rgba(212,168,83,0.18);
+}
+.analyze-btn:disabled{opacity:0.35;cursor:not-allowed;transform:none!important;box-shadow:none;}
+.analyze-btn:not(:disabled):hover{background:var(--gold2);transform:translateY(-1px);box-shadow:0 4px 24px rgba(212,168,83,0.3);}
+.spin{
+  width:18px;height:18px;border:2.5px solid rgba(0,0,0,0.2);
+  border-top-color:#08080b;border-radius:50%;
+  animation:spin 0.8s linear infinite;display:none;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ═══════════════════════════════
+   RESULT PANEL
+═══════════════════════════════ */
+.result-overlay{
+  position:absolute;inset:0;border-radius:20px;z-index:10;
+  background:rgba(8,8,11,0.82);backdrop-filter:blur(8px);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+}
+.result-overlay.show{display:flex;}
+.ring{
+  width:52px;height:52px;
+  border:3px solid var(--dim);border-top-color:var(--gold);
+  border-radius:50%;animation:spin 1s linear infinite;
+}
+.overlay-text{font-size:14px;color:var(--muted);letter-spacing:0.5px;text-align:center;padding:0 20px;}
+
+/* Placeholder */
+.result-placeholder{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:360px;gap:16px;text-align:center;
+}
+.ph-face{font-size:56px;opacity:0.2;}
+.ph-text{font-size:14px;color:var(--muted);max-width:220px;line-height:1.6;}
+
+/* Shape result */
+.shape-result-wrap{animation:fadeUp 0.4s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.shape-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;
+}
+.shape-label-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+}
+.shape-label-pill .dot{width:7px;height:7px;border-radius:50%;}
+.shape-Oval   .shape-label-pill{background:rgba(212,168,83,0.12);border:1px solid rgba(212,168,83,0.3);color:var(--gold);}
+.shape-Oval   .shape-label-pill .dot{background:var(--gold);}
+.shape-Round  .shape-label-pill{background:rgba(111,179,210,0.12);border:1px solid rgba(111,179,210,0.3);color:var(--blue);}
+.shape-Round  .shape-label-pill .dot{background:var(--blue);}
+.shape-Oblong .shape-label-pill{background:rgba(155,133,196,0.12);border:1px solid rgba(155,133,196,0.3);color:var(--purple);}
+.shape-Oblong .shape-label-pill .dot{background:var(--purple);}
+.method-tag{font-size:11px;color:var(--muted);padding:4px 10px;border:1px solid var(--border);border-radius:6px;}
+
+.shape-name-big{
+  font-family:'Cormorant Garamond',serif;
+  font-size:50px;font-weight:700;line-height:1;margin-bottom:6px;
+}
+.shape-Oval   .shape-name-big{color:var(--gold);}
+.shape-Round  .shape-name-big{color:var(--blue);}
+.shape-Oblong .shape-name-big{color:var(--purple);}
+
+.shape-desc{font-size:14px;color:var(--muted);line-height:1.65;margin-bottom:6px;}
+
+/* ← NEW: result subtitle */
+.result-subtitle{
+  font-size:11px;color:var(--dim);letter-spacing:0.5px;
+  margin-bottom:10px;
+  display:flex;align-items:center;gap:6px;
+}
+.result-subtitle::before{content:'·';color:var(--gold);}
+
+.shape-ratio{font-size:11px;color:var(--dim);font-family:'Outfit',monospace;margin-bottom:2px;}
+
+/* Tip box */
+.tip-box{
+  background:rgba(212,168,83,0.07);border:1px solid rgba(212,168,83,0.15);
+  border-radius:10px;padding:11px 14px;
+  font-size:13px;color:var(--gold2);line-height:1.5;
+  margin:12px 0;
+  display:flex;align-items:flex-start;gap:8px;
+}
+.tip-box::before{content:'💡';flex-shrink:0;}
+
+/* Gender tag on result */
+.gender-result-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);padding:3px 10px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:6px;
+  margin-bottom:12px;
+}
+
+/* Confidence bars */
+.conf-section{margin:14px 0;}
+.conf-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.conf-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.conf-cls{font-size:12px;font-weight:500;color:var(--text);width:58px;flex-shrink:0;}
+.conf-track{flex:1;height:5px;background:var(--dim);border-radius:3px;overflow:hidden;}
+.conf-fill{height:100%;border-radius:3px;transition:width 0.9s cubic-bezier(0.4,0,0.2,1);}
+.conf-pct{font-size:12px;color:var(--muted);width:36px;text-align:right;flex-shrink:0;}
+
+/* Divider */
+.divider{height:1px;background:var(--border);margin:16px 0;}
+
+/* Styles list */
+.styles-label{
+  font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;
+}
+.styles-label-count{
+  font-size:10px;padding:2px 7px;
+  background:var(--gold-dim);border:1px solid rgba(212,168,83,0.2);
+  border-radius:10px;color:var(--gold);letter-spacing:0;font-weight:600;
+}
+.style-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:10px;
+  border:1px solid transparent;
+  transition:all 0.2s var(--ease);
+  animation:fadeUp 0.4s ease both;
+}
+.style-item:hover{background:var(--surface2);border-color:var(--border);}
+.style-emoji{font-size:22px;width:36px;text-align:center;flex-shrink:0;}
+.style-name{font-size:14px;font-weight:600;color:var(--text);}
+.style-desc{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4;}
+.style-tag{
+  display:inline-block;margin-top:4px;
+  font-size:10px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;
+  padding:2px 7px;border-radius:6px;
+  background:var(--gold-dim);color:var(--gold);
+}
+
+/* Error box */
+.error-box{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:280px;gap:10px;text-align:center;padding:24px;
+}
+.err-emoji{font-size:40px;margin-bottom:4px;}
+.err-title{font-size:17px;font-weight:600;color:var(--text);}
+.err-msg{font-size:14px;color:var(--muted);line-height:1.5;max-width:260px;}
+.err-hint{font-size:12px;color:var(--dim);margin-top:4px;}
+
+/* ═══════════════════════════════
+   HOW IT WORKS
+═══════════════════════════════ */
+.how-section{margin:64px 0 0;position:relative;z-index:1;}
+.how-title{
+  text-align:center;font-family:'Cormorant Garamond',serif;
+  font-size:36px;font-weight:600;margin-bottom:8px;
+}
+.how-sub{text-align:center;font-size:14px;color:var(--muted);margin-bottom:36px;}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+@media(max-width:640px){.steps-grid{grid-template-columns:1fr;}}
+.step-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:28px 24px;
+  position:relative;overflow:hidden;
+  transition:border-color 0.25s;
+}
+.step-card:hover{border-color:rgba(212,168,83,0.25);}
+.step-num{
+  position:absolute;top:20px;right:20px;
+  font-family:'Cormorant Garamond',serif;
+  font-size:48px;font-weight:700;color:var(--dim);line-height:1;pointer-events:none;
+}
+.step-icon{font-size:28px;margin-bottom:14px;display:block;}
+.step-card h3{font-size:17px;font-weight:600;margin-bottom:8px;}
+.step-card p{font-size:13px;color:var(--muted);line-height:1.65;}
+
+/* ═══════════════════════════════
+   FOOTER
+═══════════════════════════════ */
+footer{
+  position:relative;z-index:1;
+  border-top:1px solid var(--border);
+  padding:28px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.footer-brand{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--muted);}
+.footer-brand span{color:var(--gold);}
+.footer-note{font-size:12px;color:var(--dim);}
+
+/* ═══════════════════════════════
+   RESPONSIVE
+═══════════════════════════════ */
+@media(max-width:600px){
+  nav{padding:0 20px;}
+  .hero{padding:110px 20px 56px;}
+  .app-section{padding:0 16px 60px;}
+  footer{flex-direction:column;gap:8px;text-align:center;}
+  .stats-strip{flex-direction:column;}
+  .stat{border-right:none;border-bottom:1px solid var(--border);}
+  .stat:last-child{border-bottom:none;}
+  .input-tabs .input-tab{font-size:12px;padding:8px 10px;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+
+<!-- ═══════ NAVBAR ═══════ -->
+<nav>
+  <a class="nav-brand" href="#">
+    <div class="nav-logo">✦</div>
+    <span class="nav-wordmark">HairMatch <span>AI</span></span>
+  </a>
+  <div class="nav-right">
+    <span class="nav-pill">AI · Beta</span>
+    <button class="nav-cta" onclick="scrollToApp()">Try Now →</button>
+  </div>
+</nav>
+
+<!-- ═══════ HERO ═══════ -->
+<section class="hero">
+  <div class="hero-badge">
+    <div class="dot"></div>
+    Powered by MediaPipe + Machine Learning
+  </div>
+  <h1>Know Your Face.<br><em>Own Your Style.</em></h1>
+  <p class="hero-sub">Upload a photo or use your camera — our AI detects your face shape and recommends the perfect hairstyles tailored to your unique geometry.</p>
+  <button class="hero-scroll-cta" onclick="scrollToApp()">
+    ✨ Find My Perfect Hairstyle
+  </button>
+  <div class="stats-strip">
+    <div class="stat"><span class="stat-val">3</span><div class="stat-label">Face Classes</div></div>
+    <div class="stat"><span class="stat-val">468</span><div class="stat-label">Landmarks Used</div></div>
+    <div class="stat"><span class="stat-val">~75%</span><div class="stat-label">Model Accuracy</div></div>
+    <div class="stat"><span class="stat-val">4 000</span><div class="stat-label">Training Samples</div></div>
+  </div>
+</section>
+
+<!-- ═══════ APP ═══════ -->
+<main class="app-section" id="app">
+  <div class="section-header">
+    <h2>Detect Your Face Shape</h2>
+    <p>Upload a photo or take one with your camera — front-facing, good lighting</p>
+  </div>
+
+  <div class="app-grid">
+
+    <!-- LEFT: Input Card -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-icon-wrap">📸</div>
+        <div class="card-title">Your Photo</div>
+      </div>
+
+      <!-- Gender selector -->
+      <div class="gender-row">
+        <button class="gender-btn active" onclick="setGender('Male',this)">👨 Male</button>
+        <button class="gender-btn" onclick="setGender('Female',this)">👩 Female</button>
+      </div>
+
+      <!-- ═══ INPUT MODE TABS ═══ -->
+      <div class="input-tabs">
+        <button class="input-tab active" id="tabUpload" onclick="switchTab('upload')">
+          <span class="tab-icon">🖼️</span> Upload Photo
+        </button>
+        <button class="input-tab" id="tabCamera" onclick="switchTab('camera')">
+          <span class="tab-icon">📷</span> Use Camera
+        </button>
+      </div>
+
+      <!-- ── UPLOAD PANEL ── -->
+      <div id="uploadPanel">
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="fileInput" accept="image/*" onchange="handleFile(this.files[0])">
+          <span class="upload-emoji">🖼️</span>
+          <p><strong>Click to upload</strong> or drag &amp; drop</p>
+          <p>JPG, PNG — front-facing, well-lit photo</p>
+        </div>
+        <div class="preview-box" id="previewBox">
+          <img id="previewImg" src="" alt="Preview">
+          <button class="preview-clear" onclick="clearUpload()" title="Remove">×</button>
+        </div>
+      </div>
+
+      <!-- ── CAMERA PANEL ── -->
+      <div class="camera-panel" id="cameraPanel">
+
+        <!-- No permission message -->
+        <div class="camera-no-permission" id="cameraNoPermission">
+          <div class="cam-err-emoji">🔒</div>
+          <div class="cam-err-text">Camera access denied. Please allow camera permission in your browser and try again.</div>
+        </div>
+
+        <!-- Live video (shown before capture) -->
+        <div class="camera-viewport" id="cameraViewport" style="display:none;">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <div class="camera-guide">
+            <div class="camera-guide-oval"></div>
+          </div>
+          <div class="camera-status">Position your face inside the oval</div>
+        </div>
+
+        <!-- Captured image preview -->
+        <div id="capturedWrap">
+          <img id="capturedImg" src="" alt="Captured">
+        </div>
+
+        <!-- Camera buttons -->
+        <div class="camera-btn-row" id="cameraBtnRow" style="display:none;">
+          <button class="cam-btn cam-capture" id="captureBtn" onclick="capturePhoto()">
+            📸 Capture Photo
+          </button>
+          <button class="cam-btn cam-retake" id="retakeBtn" onclick="retakePhoto()" style="display:none;">
+            🔄 Retake
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ── ANALYZE BUTTON (shared) ── -->
+      <button class="analyze-btn" id="analyzeBtn" onclick="analyze()" disabled>
+        <div class="spin" id="spin"></div>
+        <span id="btnText">✨ Find My Perfect Hairstyle</span>
+      </button>
+    </div>
+
+    <!-- RIGHT: Results Card -->
+    <div class="card" id="resultCard">
+      <div class="result-overlay" id="resultOverlay">
+        <div class="ring"></div>
+        <div class="overlay-text" id="overlayText">Analyzing face…</div>
+      </div>
+
+      <div class="card-head">
+        <div class="card-icon-wrap">🎯</div>
+        <div class="card-title">Your Results</div>
+      </div>
+
+      <div class="result-placeholder" id="resultPlaceholder">
+        <div class="ph-face">👤</div>
+        <p class="ph-text">Upload or capture a photo, then click <strong>"Find My Perfect Hairstyle"</strong> to see your personalised recommendations</p>
+      </div>
+
+      <div id="resultContent" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="how-section">
+    <div class="how-title">How It Works</div>
+    <div class="how-sub">Three steps, ten seconds, perfect results</div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <span class="step-icon">📸</span>
+        <h3>Upload or Capture</h3>
+        <p>Use a clear, front-facing photo or take one live with your camera. Good lighting matters.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <span class="step-icon">🧠</span>
+        <h3>AI Analysis</h3>
+        <p>MediaPipe maps 468 facial landmarks and our ensemble model classifies your face shape.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <span class="step-icon">✂️</span>
+        <h3>Get Recommendations</h3>
+        <p>Receive personalised hairstyle suggestions tailored to your face geometry and gender.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer>
+  <div class="footer-brand">HairMatch <span>AI</span></div>
+  <div class="footer-note">MediaPipe Face Mesh · Random Forest · Flask · Built with ♥</div>
+</footer>
+
+<script>
+// ════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════
+let selectedGender = 'Male';
+let imageBase64    = null;       // final image sent to /predict
+let currentTab     = 'upload';   // 'upload' | 'camera'
+let cameraStream   = null;       // MediaStream
+
+// Loading message rotation
+const LOADING_MSGS = [
+  'Analyzing face geometry…',
+  'Detecting facial landmarks…',
+  'Mapping 468 key points…',
+  'Finding best styles for you…',
+  'Running AI model…'
+];
+let loadingMsgIdx = 0;
+let loadingInterval = null;
+
+// ════════════════════════════════════════
+//  GENDER
+// ════════════════════════════════════════
+function setGender(g, btn) {
+  selectedGender = g;
+  document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ════════════════════════════════════════
+//  TAB SWITCHING
+// ════════════════════════════════════════
+function switchTab(tab) {
+  currentTab = tab;
+
+  document.getElementById('tabUpload').classList.toggle('active', tab === 'upload');
+  document.getElementById('tabCamera').classList.toggle('active', tab === 'camera');
+  document.getElementById('uploadPanel').style.display  = tab === 'upload' ? 'block' : 'none';
+  document.getElementById('cameraPanel').classList.toggle('show', tab === 'camera');
+
+  // Clear state from the other tab
+  if (tab === 'camera') {
+    clearUpload();
+    startCamera();
+  } else {
+    stopCamera();
+    resetCapture();
+  }
+
+  resetResult();
+  updateAnalyzeBtn();
+}
+
+// ════════════════════════════════════════
+//  UPLOAD HANDLING
+// ════════════════════════════════════════
+function handleFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    imageBase64 = e.target.result;
+    document.getElementById('previewImg').src = imageBase64;
+    document.getElementById('previewBox').classList.add('show');
+    document.getElementById('uploadZone').style.display = 'none';
+    resetResult();
+    updateAnalyzeBtn();
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearUpload() {
+  imageBase64 = null;
+  document.getElementById('previewBox').classList.remove('show');
+  document.getElementById('uploadZone').style.display = 'block';
+  document.getElementById('fileInput').value = '';
+  updateAnalyzeBtn();
+}
+
+// Drag & drop
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag-over'); });
+zone.addEventListener('dragleave', ()  => zone.classList.remove('drag-over'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) handleFile(f);
+});
+
+// ════════════════════════════════════════
+//  CAMERA — NEW
+// ════════════════════════════════════════
+async function startCamera() {
+  const viewport    = document.getElementById('cameraViewport');
+  const noPerm      = document.getElementById('cameraNoPermission');
+  const btnRow      = document.getElementById('cameraBtnRow');
+  const captureBtn  = document.getElementById('captureBtn');
+  const retakeBtn   = document.getElementById('retakeBtn');
+  const capturedWrap = document.getElementById('capturedWrap');
+
+  // Reset to live view
+  capturedWrap.classList.remove('show');
+  captureBtn.style.display = 'flex';
+  retakeBtn.style.display  = 'none';
+  noPerm.classList.remove('show');
+
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false
+    });
+
+    const video = document.getElementById('cameraVideo');
+    video.srcObject = cameraStream;
+    viewport.style.display = 'block';
+    btnRow.style.display   = 'flex';
+    captureBtn.disabled    = false;
+
+  } catch (err) {
+    console.warn('Camera error:', err);
+    viewport.style.display = 'none';
+    btnRow.style.display   = 'none';
+    noPerm.classList.add('show');
+  }
+}
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null;
+  }
+  const video = document.getElementById('cameraVideo');
+  video.srcObject = null;
+}
+
+function capturePhoto() {
+  const video   = document.getElementById('cameraVideo');
+  const canvas  = document.createElement('canvas');
+  canvas.width  = video.videoWidth  || 640;
+  canvas.height = video.videoHeight || 480;
+
+  const ctx = canvas.getContext('2d');
+  // Mirror horizontally (undo the CSS mirror so the actual image is correct)
+  ctx.translate(canvas.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, 0, 0);
+
+  imageBase64 = canvas.toDataURL('image/jpeg', 0.92);
+
+  // Show captured image
+  document.getElementById('capturedImg').src = imageBase64;
+  document.getElementById('capturedWrap').classList.add('show');
+  document.getElementById('cameraViewport').style.display = 'none';
+
+  // Swap buttons
+  document.getElementById('captureBtn').style.display = 'none';
+  document.getElementById('retakeBtn').style.display  = 'flex';
+
+  stopCamera();
+  resetResult();
+  updateAnalyzeBtn();
+}
+
+function retakePhoto() {
+  imageBase64 = null;
+  document.getElementById('capturedWrap').classList.remove('show');
+  document.getElementById('cameraViewport').style.display = 'block';
+  document.getElementById('captureBtn').style.display = 'flex';
+  document.getElementById('retakeBtn').style.display  = 'none';
+  startCamera();
+  updateAnalyzeBtn();
+}
+
+function resetCapture() {
+  imageBase64 = null;
+  document.getElementById('capturedWrap').classList.remove('show');
+  document.getElementById('cameraViewport').style.display = 'none';
+  document.getElementById('cameraBtnRow').style.display   = 'none';
+  document.getElementById('captureBtn').style.display = 'flex';
+  document.getElementById('retakeBtn').style.display  = 'none';
+}
+
+// ════════════════════════════════════════
+//  SHARED HELPERS
+// ════════════════════════════════════════
+function updateAnalyzeBtn() {
+  document.getElementById('analyzeBtn').disabled = !imageBase64;
+}
+
+function resetResult() {
+  document.getElementById('resultPlaceholder').style.display = 'flex';
+  document.getElementById('resultContent').style.display     = 'none';
+  document.getElementById('resultOverlay').classList.remove('show');
+  stopLoadingMessages();
+}
+
+function startLoadingMessages() {
+  const el = document.getElementById('overlayText');
+  loadingMsgIdx = 0;
+  el.textContent = LOADING_MSGS[0];
+  loadingInterval = setInterval(() => {
+    loadingMsgIdx = (loadingMsgIdx + 1) % LOADING_MSGS.length;
+    el.textContent = LOADING_MSGS[loadingMsgIdx];
+  }, 1400);
+}
+
+function stopLoadingMessages() {
+  if (loadingInterval) { clearInterval(loadingInterval); loadingInterval = null; }
+}
+
+// ════════════════════════════════════════
+//  ANALYZE
+// ════════════════════════════════════════
+async function analyze() {
+  if (!imageBase64) return;
+
+  const btn     = document.getElementById('analyzeBtn');
+  const spinEl  = document.getElementById('spin');
+  const btnText = document.getElementById('btnText');
+  const overlay = document.getElementById('resultOverlay');
+
+  btn.disabled          = true;
+  spinEl.style.display  = 'block';
+  btnText.textContent   = 'Analyzing…';
+  overlay.classList.add('show');
+  document.getElementById('resultPlaceholder').style.display = 'none';
+  document.getElementById('resultContent').style.display     = 'none';
+  startLoadingMessages();
+
+  try {
+    const resp = await fetch('/predict', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ image: imageBase64, gender: selectedGender })
+    });
+
+    const data = await resp.json();
+
+    overlay.classList.remove('show');
+    stopLoadingMessages();
+    btn.disabled         = false;
+    spinEl.style.display = 'none';
+    btnText.textContent  = '✨ Find My Perfect Hairstyle';
+
+    if (!resp.ok || data.error) { showError(data.error || 'Something went wrong.'); return; }
+
+    renderResult(data);
+
+  } catch (err) {
+    overlay.classList.remove('show');
+    stopLoadingMessages();
+    btn.disabled         = false;
+    spinEl.style.display = 'none';
+    btnText.textContent  = '✨ Find My Perfect Hairstyle';
+    showError('Network error — is the Flask server running on port 5000?');
+  }
+}
+
+// ════════════════════════════════════════
+//  RENDER RESULT
+// ════════════════════════════════════════
+function renderResult(data) {
+  const { shape, desc, tip, styles, confidence, r1, method, gender } = data;
+  const content = document.getElementById('resultContent');
+  content.style.display = 'block';
+
+  const colors = { Oval: '#d4a853', Round: '#6fb3d2', Oblong: '#9b85c4' };
+  const genderLabel = (gender || selectedGender) === 'Female' ? '👩 Female' : '👨 Male';
+  const methodLabel = method === 'ml' ? 'ML Model' : 'Geometry Rule';
+
+
+
+  // Hairstyle items — with tag on first item marked "Top Pick"
+  const stylesHTML = styles.map((s, i) => `
+    <div class="style-item" style="animation-delay:${i * 0.07}s">
+      <div class="style-emoji">${s.icon}</div>
+      <div>
+        <div class="style-name">${s.name}${i === 0 ? ' <span class="style-tag">Top Pick</span>' : ''}</div>
+        <div class="style-desc">${s.desc}</div>
+      </div>
+    </div>`).join('');
+
+  content.innerHTML = `
+    <div class="shape-result-wrap shape-${shape}">
+      <div class="shape-header">
+        <div class="shape-label-pill"><div class="dot"></div>${shape} Face</div>
+        <div class="method-tag">via ${methodLabel}</div>
+      </div>
+
+      <div class="gender-result-tag">${genderLabel} · Personalised</div>
+      <div class="shape-name-big">${shape}</div>
+      <div class="shape-desc">${desc}</div>
+      <div class="result-subtitle">Based on your face geometry and selected gender</div>
+      <div class="shape-ratio">Face ratio (r1): ${r1.toFixed(3)}</div>
+
+      ${tip ? `<div class="tip-box">${tip}</div>` : ''}
+
+      <div class="divider"></div>
+      <div class="styles-label">
+        Recommended Hairstyles
+        <span class="styles-label-count">${styles.length} styles</span>
+      </div>
+      ${stylesHTML}
+    </div>`;
+}
+
+function showError(msg) {
+  document.getElementById('resultPlaceholder').style.display = 'none';
+  const content = document.getElementById('resultContent');
+  content.style.display = 'block';
+  content.innerHTML = `
+    <div class="error-box">
+      <div class="err-emoji">😕</div>
+      <div class="err-title">Detection Failed</div>
+      <div class="err-msg">${msg}</div>
+      <div class="err-hint">Try a clearer front-facing photo with good lighting.</div>
+    </div>`;
+}
+
+function scrollToApp() {
+  document.getElementById('app').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// Stop camera if user leaves the page
+window.addEventListener('beforeunload', stopCamera);
+</script>
+</body>
+</html>

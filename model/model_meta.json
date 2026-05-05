@@ -1,0 +1,28 @@
+{
+  "accuracy": 0.7312,
+  "classes": [
+    "Oblong",
+    "Oval",
+    "Round"
+  ],
+  "num_features": 9,
+  "feature_names": [
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5",
+    "r6",
+    "r7",
+    "r8",
+    "r9"
+  ],
+  "hybrid_thresholds": {
+    "oblong_min_r1": 1.4,
+    "round_max_r1": 1.15
+  },
+  "class_mapping_applied": {
+    "Heart": "Oval",
+    "Square": "Round"
+  }
+}
